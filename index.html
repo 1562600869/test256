@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家庭作业提交与批改系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <div id="login-page" class="page active">
+            <div class="login-container">
+                <h1>家庭作业系统</h1>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label>用户名</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>密码</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">登录</button>
+                </form>
+                <div class="login-hint">
+                    <p>测试账号：</p>
+                    <p>教师：teacher1 / 123456</p>
+                    <p>学生：student1 / 123456</p>
+                    <p>家长：parent1 / 123456</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="teacher-page" class="page">
+            <div class="header">
+                <h2>教师工作台</h2>
+                <div class="user-info">
+                    <span id="teacher-name"></span>
+                    <button id="logout-btn" class="btn btn-small">退出</button>
+                </div>
+            </div>
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="homeworks">作业管理</button>
+                <button class="tab-btn" data-tab="grading">批改作业</button>
+                <button class="tab-btn" data-tab="statistics">成绩统计</button>
+                <button class="tab-btn" data-tab="mistakes">错题集</button>
+            </div>
+            
+            <div id="homeworks-tab" class="tab-content active">
+                <button id="add-homework-btn" class="btn btn-primary">发布新作业</button>
+                <div id="homeworks-list" class="list"></div>
+            </div>
+            
+            <div id="grading-tab" class="tab-content">
+                <select id="grading-homework-select" class="form-control">
+                    <option value="">选择作业</option>
+                </select>
+                <div id="submissions-list" class="list"></div>
+                <button id="batch-grade-btn" class="btn btn-primary" style="margin-top: 10px;">批量批改</button>
+            </div>
+            
+            <div id="statistics-tab" class="tab-content">
+                <select id="stats-homework-select" class="form-control">
+                    <option value="">选择作业</option>
+                </select>
+                <div id="statistics-content"></div>
+            </div>
+            
+            <div id="mistakes-tab" class="tab-content">
+                <button id="add-mistake-btn" class="btn btn-primary">添加错题</button>
+                <div id="mistakes-list" class="list"></div>
+            </div>
+        </div>
+
+        <div id="student-page" class="page">
+            <div class="header">
+                <h2>学生工作台</h2>
+                <div class="user-info">
+                    <span id="student-name"></span>
+                    <button id="student-logout-btn" class="btn btn-small">退出</button>
+                </div>
+            </div>
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="student-homeworks">待提交作业</button>
+                <button class="tab-btn" data-tab="student-submitted">已提交作业</button>
+                <button class="tab-btn" data-tab="student-mistakes">班级错题集</button>
+            </div>
+            
+            <div id="student-homeworks-tab" class="tab-content active">
+                <div id="student-homeworks-list" class="list"></div>
+            </div>
+            
+            <div id="student-submitted-tab" class="tab-content">
+                <div id="student-submitted-list" class="list"></div>
+            </div>
+            
+            <div id="student-mistakes-tab" class="tab-content">
+                <div id="student-mistakes-list" class="list"></div>
+            </div>
+        </div>
+
+        <div id="parent-page" class="page">
+            <div class="header">
+                <h2>家长工作台</h2>
+                <div class="user-info">
+                    <span id="parent-name"></span>
+                    <button id="parent-logout-btn" class="btn btn-small">退出</button>
+                </div>
+            </div>
+            <div class="notification-banner" id="notification-banner">
+                <span class="notification-icon">🔔</span>
+                <span id="notification-text"></span>
+            </div>
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="child-homeworks">孩子作业情况</button>
+                <button class="tab-btn" data-tab="notifications">通知中心</button>
+            </div>
+            
+            <div id="child-homeworks-tab" class="tab-content active">
+                <div id="child-homeworks-list" class="list"></div>
+            </div>
+            
+            <div id="notifications-tab" class="tab-content">
+                <div id="notifications-list" class="list"></div>
+            </div>
+        </div>
+
+        <div id="homework-modal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h3>发布作业</h3>
+                <form id="homework-form">
+                    <div class="form-group">
+                        <label>标题</label>
+                        <input type="text" id="hw-title" required>
+                    </div>
+                    <div class="form-group">
+                        <label>描述</label>
+                        <textarea id="hw-description" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>截止时间</label>
+                        <input type="datetime-local" id="hw-deadline" required>
+                    </div>
+                    <div class="form-group">
+                        <label>科目</label>
+                        <input type="text" id="hw-subject" required>
+                    </div>
+                    <div class="form-group">
+                        <label>附件URL（可选）</label>
+                        <input type="url" id="hw-attachment">
+                    </div>
+                    <div class="form-group">
+                        <label>评分标准</label>
+                        <textarea id="hw-criteria" rows="2" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>班级</label>
+                        <select id="hw-class" required></select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">发布</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="submission-modal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h3>提交作业</h3>
+                <div id="submission-homework-info"></div>
+                <form id="submission-form">
+                    <input type="hidden" id="sub-homework-id">
+                    <div class="form-group">
+                        <label>作业内容</label>
+                        <textarea id="sub-content" rows="5" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>附件URL（可选）</label>
+                        <input type="url" id="sub-attachment">
+                    </div>
+                    <button type="submit" class="btn btn-primary">提交</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="grade-modal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h3>批改作业</h3>
+                <div id="grade-submission-info"></div>
+                <form id="grade-form">
+                    <input type="hidden" id="grade-submission-id">
+                    <div class="form-group">
+                        <label>分数</label>
+                        <input type="number" id="grade-score" min="0" max="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label>评语</label>
+                        <textarea id="grade-comment" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">提交批改</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="batch-grade-modal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h3>批量批改</h3>
+                <div id="batch-grade-info"></div>
+                <div class="form-group">
+                    <label>90-100分评语</label>
+                    <input type="text" id="template-90" value="优秀！继续保持！">
+                </div>
+                <div class="form-group">
+                    <label>80-89分评语</label>
+                    <input type="text" id="template-80" value="良好，有进步空间！">
+                </div>
+                <div class="form-group">
+                    <label>70-79分评语</label>
+                    <input type="text" id="template-70" value="中等，需要加强练习！">
+                </div>
+                <div class="form-group">
+                    <label>60-69分评语</label>
+                    <input type="text" id="template-60" value="及格，但仍需努力！">
+                </div>
+                <div class="form-group">
+                    <label>60分以下评语</label>
+                    <input type="text" id="template-0" value="不及格，请认真复习！">
+                </div>
+                <div id="batch-students-list"></div>
+                <button id="confirm-batch-grade" class="btn btn-primary">确认批量批改</button>
+            </div>
+        </div>
+
+        <div id="mistake-modal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h3>添加错题</h3>
+                <form id="mistake-form">
+                    <div class="form-group">
+                        <label>相关作业</label>
+                        <select id="mistake-homework" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>错误描述</label>
+                        <textarea id="mistake-description" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>涉及学生</label>
+                        <div id="mistake-students-list"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">添加到错题集</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
